@@ -20,3 +20,4 @@ donnees/
 __pycache__/
 journaux/
 donnees/brut/
+.DS_Store
