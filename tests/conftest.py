@@ -1,4 +1,3 @@
-
 import pandas as pd
 import pytest
 
@@ -6,13 +5,13 @@ import pytest
 @pytest.fixture
 def tableau():
     def fabriquer(public=2, prive=1, sans_statut=1):
-        return pd.DataFrame({
-            "statut_public_prive": (
-                ["Public"] * public
-                + ["Privé"] * prive
-                + [None] * sans_statut
-            )
-        })
+        return pd.DataFrame(
+            {
+                "statut_public_prive": (
+                    ["Public"] * public + ["Privé"] * prive + [None] * sans_statut
+                )
+            }
+        )
 
     return fabriquer
 

@@ -1,4 +1,3 @@
-
 import pytest
 import requests
 
@@ -15,9 +14,7 @@ class FausseReponse:
 
     def raise_for_status(self):
         if self.status_code >= 400:
-            raise requests.HTTPError(
-                f"HTTP {self.status_code}"
-            )
+            raise requests.HTTPError(f"HTTP {self.status_code}")
 
 
 @pytest.fixture
@@ -30,9 +27,7 @@ def lecteur(monkeypatch):
     return LecteurApi()
 
 
-def test_page_rendue_telle_quelle(
-    monkeypatch, lecteur, brut
-):
+def test_page_rendue_telle_quelle(monkeypatch, lecteur, brut):
     page = [brut(), brut(nom_etablissement="Collège Beta")]
 
     def faux_get(url, **kwargs):
@@ -44,9 +39,7 @@ def test_page_rendue_telle_quelle(
     assert list(lecteur.lire()) == page
 
 
-def test_timeout_toujours_present(
-    monkeypatch, lecteur
-):
+def test_timeout_toujours_present(monkeypatch, lecteur):
     appels = []
 
     def faux_get(url, **kwargs):
@@ -58,10 +51,7 @@ def test_timeout_toujours_present(
     list(lecteur.lire())
 
     assert appels
-    assert all(
-        appel.get("timeout") == 30
-        for appel in appels
-    )
+    assert all(appel.get("timeout") == 30 for appel in appels)
 
 
 def test_erreur_http_500(monkeypatch, lecteur):
@@ -74,9 +64,7 @@ def test_erreur_http_500(monkeypatch, lecteur):
         list(lecteur.lire())
 
 
-def test_pagination_et_arret(
-    monkeypatch, lecteur, brut
-):
+def test_pagination_et_arret(monkeypatch, lecteur, brut):
     offsets = []
 
     pages = {

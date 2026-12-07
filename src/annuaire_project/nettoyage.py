@@ -31,6 +31,4 @@ def garder_etablissements_ouverts(df: pd.DataFrame) -> pd.DataFrame:
 def nettoyer_etablissements(df: pd.DataFrame) -> pd.DataFrame:
     df = selectionner_colonnes(df)
     df = supprimer_sans_departement(df)
-    df = garder_etablissements_ouverts(df)
-
-    return df
+    return garder_etablissements_ouverts(df)

@@ -1,4 +1,3 @@
-
 from typing import Literal
 
 from pydantic import BaseModel, field_validator
@@ -27,9 +26,7 @@ class Etablissement(BaseModel):
         code = valeur.strip()
 
         if len(code) not in (1, 2, 3):
-            raise ValueError(
-                "Le code département doit contenir 1, 2 ou 3 caractères"
-            )
+            raise ValueError("Le code département doit contenir 1, 2 ou 3 caractères")
 
         return code.zfill(3)
 

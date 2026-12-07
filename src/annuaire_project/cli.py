@@ -1,4 +1,3 @@
-
 import argparse
 from pathlib import Path
 
@@ -24,14 +23,10 @@ def main() -> None:
     lecteur: Lecteur
 
     if args.source == "csv":
-        lecteur = LecteurCsv(
-            Path("donnees/etablissements.csv")
-        )
+        lecteur = LecteurCsv(Path("donnees/etablissements.csv"))
 
     elif args.source == "parquet":
-        lecteur = LecteurParquet(
-            Path("donnees/etablissements.parquet")
-        )
+        lecteur = LecteurParquet(Path("donnees/etablissements.parquet"))
 
     else:
         lecteur = LecteurApi()

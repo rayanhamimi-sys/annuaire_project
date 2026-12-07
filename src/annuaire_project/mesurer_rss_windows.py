@@ -4,12 +4,15 @@ Equivalent de mesurer_rss.py : le module resource n'existe pas sous Windows.
 Chaque approche tourne dans son propre processus, et on releve le pic de
 working set (PeakWorkingSetSize), en octets, via GetProcessMemoryInfo.
 """
+
 import subprocess
 import sys
 from pathlib import Path
 
 if sys.platform != "win32":
-    sys.exit("Ce script est la version Windows. Sur macOS ou Linux, lancer mesurer_rss.py.")
+    sys.exit(
+        "Ce script est la version Windows. Sur macOS ou Linux, lancer mesurer_rss.py."
+    )
 
 # comparer.py est a cote de ce script, pas dans le dossier de travail
 # (annuaire-project), ou se trouve donnees/etablissements.csv.
@@ -58,18 +61,21 @@ FACTEUR = 1_048_576
 
 print(f"{'Approche':26s} {'Durée':>8s} {'Pic RSS':>12s}")
 print("-" * 48)
-for nom, libelle in [("pandas", "pandas (tout en RAM)"),
-                     ("liste", "liste (tout en RAM)"),
-                     ("generateur", "générateur (en flux)")]:
+for nom, libelle in [
+    ("pandas", "pandas (tout en RAM)"),
+    ("liste", "liste (tout en RAM)"),
+    ("generateur", "générateur (en flux)"),
+]:
     code = MESURE.format(nom=nom, dossier=str(DOSSIER_CORRIGE))
     r = subprocess.run(
-    [sys.executable, "-c", code],
-    capture_output=True,
-    text=True,
-    check=False,)
-    
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
     if r.returncode:
         print(f"{libelle:26s} ÉCHEC : {r.stderr.strip()[:80]}")
         continue
     duree, rss = r.stdout.split()
-    print(f"{libelle:26s} {float(duree):6.1f} s {int(rss)/FACTEUR:9.0f} Mo")
+    print(f"{libelle:26s} {float(duree):6.1f} s {int(rss) / FACTEUR:9.0f} Mo")

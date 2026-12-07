@@ -1,4 +1,3 @@
-
 import pytest
 
 from annuaire_project.analyse import calculer_repartition_public_prive

@@ -1,4 +1,3 @@
-
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -33,10 +32,7 @@ def analyser(lecteur: Lecteur) -> BilanAnalyse:
     bilan = BilanAnalyse()
 
     for ligne in lecteur.lire():
-        donnees = {
-            champ: ligne.get(colonne)
-            for champ, colonne in COLONNES.items()
-        }
+        donnees = {champ: ligne.get(colonne) for champ, colonne in COLONNES.items()}
 
         try:
             etablissement = Etablissement.model_validate(donnees)
