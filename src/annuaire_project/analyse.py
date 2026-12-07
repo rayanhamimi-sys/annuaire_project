@@ -18,15 +18,18 @@ def obtenir_top_departements(df: pd.DataFrame) -> pd.Series:
     return compter_par_departement(df).head(TOP_DEPARTMENTS)
 
 
+
 def calculer_repartition_public_prive(
     df: pd.DataFrame,
 ) -> tuple[int, int, float]:
     public = int((df[PUBLIC_PRIVATE_COLUMN] == PUBLIC_STATUS).sum())
-    prive = len(df) - public
+    prive = int((df[PUBLIC_PRIVATE_COLUMN] == "Privé").sum())
 
-    pourcentage_public = public / (public + prive) * 100
+    total = public + prive
+    pourcentage_public = public / total * 100 if total else 0.0
 
     return public, prive, pourcentage_public
+
 
 
 def compter_ouvertures_par_annee(df: pd.DataFrame) -> pd.Series:

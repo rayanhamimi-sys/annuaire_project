@@ -36,6 +36,8 @@ dev = [
     "jupyter>=1.1.1",
     "mypy>=2.3.1",
     "psutil>=7.2.2",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.16.8",
     "types-psutil>=7.2.2.20260906",
 ]
@@ -43,3 +45,7 @@ dev = [
 [[tool.mypy.overrides]]
 module = ["pandas.*"]
 ignore_missing_imports = true
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q"

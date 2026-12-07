@@ -45,6 +45,7 @@ class LecteurParquet:
 
 
 # Lecteur 3 : API
+
 class LecteurApi:
     URL = (
         "https://data.education.gouv.fr/api/explore/v2.1"
@@ -54,17 +55,23 @@ class LecteurApi:
     def lire(self) -> Iterator[dict[str, Any]]:
         for offset in range(0, 3000, 100):
             reponse = requests.get(
-                self.URL, params={
-                        "limit": "100",
-                        "offset": str(offset),
-                        "order_by": "identifiant_de_l_etablissement",
-                            },
-                        timeout=30,
-                )
+                self.URL,
+                params={
+                    "limit": "100",
+                    "offset": str(offset),
+                    "order_by": "identifiant_de_l_etablissement",
+                },
+                timeout=30,
+            )
 
             reponse.raise_for_status()
+
             resultats: list[dict[str, Any]] = (
                 reponse.json()["results"]
             )
 
             yield from resultats
+
+            if len(resultats) < 100:
+                break
+

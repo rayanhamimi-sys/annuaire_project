@@ -9,7 +9,7 @@ class Etablissement(BaseModel):
     identifiant: str
     nom: str
     type_etablissement: str
-    statut: Literal["Public", "Privé"]
+    statut: Literal["Public", "Privé"] | None = None
     code_departement: str
     departement: str
     region: str
@@ -21,12 +21,15 @@ class Etablissement(BaseModel):
         if not isinstance(valeur, str):
             raise PydanticCustomError(
                 "string_type",
-                "Code département invalide",)
+                "Code département invalide",
+            )
 
         code = valeur.strip()
 
-        if len(code) not in (2, 3):
-            raise ValueError("Le code département doit contenir 2 ou 3 caractères")
+        if len(code) not in (1, 2, 3):
+            raise ValueError(
+                "Le code département doit contenir 1, 2 ou 3 caractères"
+            )
 
         return code.zfill(3)
 
