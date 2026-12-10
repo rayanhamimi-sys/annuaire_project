@@ -1,24 +1,80 @@
-# PostgreSQL pour le TP, en une commande : `docker compose up -d`
-#
-# Docker est le sujet de la seance 8 : pour aujourd'hui, c'est juste le moyen le plus court
-# d'avoir une base. Le fichier sera relu et explique ligne par ligne a ce moment-la.
+
 services:
+
   base:
     image: postgres:16-alpine
-    container_name: annuaire-pg
+
     environment:
       POSTGRES_DB: annuaire
       POSTGRES_USER: annuaire
-      # Mot de passe de developpement local, jamais d'equivalent en production.
-      POSTGRES_PASSWORD: motdepasse_local
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-motdepasse_local}
+
     volumes:
       - pgdata:/var/lib/postgresql/data
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U annuaire -d annuaire"]
       interval: 5s
-      retries: 10
+      timeout: 5s
+      retries: 20
+
+    restart: unless-stopped
+
+
+  initialisation:
+    image: ${ANNUAIRE_IMAGE:-annuaire-project:1.0.0}
+
+    environment:
+      ANNUAIRE_BASE_URL: postgresql+psycopg://annuaire:${POSTGRES_PASSWORD:-motdepasse_local}@base:5432/annuaire
+      ANNUAIRE_SOURCE: donnees/brut
+      ANNUAIRE_LOT: "2000"
+      ANNUAIRE_LOG_JSON: "false"
+
+    depends_on:
+      base:
+        condition: service_healthy
+
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        echo "Récupération des données depuis l'API..."
+        rm -rf /app/donnees/brut
+        python ingestion_tp5.py
+
+        echo "Chargement dans PostgreSQL..."
+        python chargement_tp6.py
+
+        echo "Ajout des coordonnées GPS..."
+        python ajouter_coordonnees_tp6.py
+
+        echo "Initialisation terminée avec succès."
+
+    restart: "no"
+
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: ${ANNUAIRE_IMAGE:-annuaire-project:1.0.0}
+
+    environment:
+      ANNUAIRE_BASE_URL: postgresql+psycopg://annuaire:${POSTGRES_PASSWORD:-motdepasse_local}@base:5432/annuaire
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    depends_on:
+      base:
+        condition: service_healthy
+
+      initialisation:
+        condition: service_completed_successfully
+
+    restart: unless-stopped
+
 
 volumes:
   pgdata:
